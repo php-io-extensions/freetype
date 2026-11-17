@@ -22,7 +22,7 @@ if test "$PHP_FREETYPE" != "no"; then
   PHP_SUBST([FREETYPE_SHARED_LIBADD])
 
   PHP_NEW_EXTENSION([freetype],
-    [src/freetype.c src/runtime.c src/FT_Face.c src/FT_Size.c src/FT_Glyph.c],
+    [src/freetype.c src/runtime.c src/FT_Face.c src/FT_Size.c src/FT_Glyph.c src/FT_MM.c],
     [$ext_shared],, [-DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -Wall -Wextra])
   PHP_ADD_BUILD_DIR([$ext_builddir/src])
 fi

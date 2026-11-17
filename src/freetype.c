@@ -32,6 +32,7 @@ PHP_MINIT_FUNCTION(freetype)
 	phpft_register_FT_Face(module_number);
 	phpft_register_FT_Size(module_number);
 	phpft_register_FT_Glyph(module_number);
+	phpft_register_FT_MM(module_number);
 
 	return SUCCESS;
 }

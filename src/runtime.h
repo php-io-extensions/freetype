@@ -80,6 +80,7 @@ extern zend_class_entry *phpft_ce_FT_Size_Metrics;
 void phpft_register_FT_Face(int module_number);
 void phpft_register_FT_Size(int module_number);
 void phpft_register_FT_Glyph(int module_number);
+void phpft_register_FT_MM(int module_number);
 extern zend_class_entry *phpft_ce_FT_GlyphSlot;
 /* FT_Size_Metrics copied into a new FT_Size_Metrics object. */
 void phpft_size_metrics(zval *rv, const FT_Size_Metrics *m);

@@ -6,7 +6,7 @@
 
 
 [![CI](https://img.shields.io/github/actions/workflow/status/php-io-extensions/freetype/ci.yml?style=flat-square&label=CI)](https://github.com/php-io-extensions/freetype/actions/workflows/ci.yml)
-[![FreeType API](https://img.shields.io/badge/FreeType_API-6.2%25_%2814%2F224%29-blue?style=flat-square)](SUPPORT.md)
+[![FreeType API](https://img.shields.io/badge/FreeType_API-7.6%25_%2817%2F224%29-blue?style=flat-square)](SUPPORT.md)
 [![Packagist](https://img.shields.io/packagist/v/php-io-extensions/freetype?style=flat-square)](https://packagist.org/packages/php-io-extensions/freetype)
 [![PHP](https://img.shields.io/packagist/dependency-v/php-io-extensions/freetype/php?style=flat-square&label=PHP)](https://packagist.org/packages/php-io-extensions/freetype)
 [![License](https://img.shields.io/github/license/php-io-extensions/freetype?style=flat-square)](LICENSE)
@@ -145,13 +145,14 @@ FreeType headers => 2.15.0
 
 ## API
 
-Function, handle, struct, field and constant names are the C names, so [FreeType's API reference](https://freetype.org/freetype2/docs/reference/index.html) is the reference: 13 functions, one stub per group in [`stubs/`](stubs), each declared with its PHP types. [SUPPORT.md](SUPPORT.md) lists every function FreeType 2.13.2 declares in its public headers, bound or not; the API badge is computed from it.
+Function, handle, struct, field and constant names are the C names, so [FreeType's API reference](https://freetype.org/freetype2/docs/reference/index.html) is the reference: 17 functions, one stub per group in [`stubs/`](stubs), each declared with its PHP types. [SUPPORT.md](SUPPORT.md) lists every function FreeType 2.13.2 declares in its public headers, bound or not; the API badge is computed from it.
 
 | Stub | Functions | What it covers |
 |---|---|---|
 | `FT_Face` | 5 | `FT_Init_FreeType()`, `FT_Done_FreeType()`, `FT_New_Face()`, `FT_New_Memory_Face()`, `FT_Done_Face()`; the `FT_Library` and `FT_Face` handles. |
 | `FT_Size` | 4 | `FT_Set_Char_Size()`, `FT_Set_Pixel_Sizes()`, `FT_Get_Sfnt_Table()`, `FT_Get_Char_Index()`; `FT_Size`, `FT_Size_Metrics` and the seven SFNT table structs. |
-| `FT_Glyph` | 4 | `FT_Load_Glyph()`, `FT_Render_Glyph()`, `FT_Set_Transform()`, `FT_Outline_Embolden()`; `FT_GlyphSlot`, `FT_Outline`, `FT_Glyph_Metrics`, `FT_Vector`, `FT_Matrix`, `FT_Bitmap`. |
+| `FT_Glyph` | 5 | `FT_Load_Glyph()`, `FT_Render_Glyph()`, `FT_Set_Transform()`, `FT_Outline_Embolden()`, `FT_Outline_Decompose()`; `FT_GlyphSlot`, `FT_Outline`, `FT_Glyph_Metrics`, `FT_Vector`, `FT_Matrix`, `FT_Bitmap`, `FT_Outline_Funcs`. |
+| `FT_MM` | 3 | `FT_Get_MM_Var()`, `FT_Done_MM_Var()`, `FT_Set_Var_Design_Coordinates()`; the `FT_MM_Var` handle and the `FT_Var_Axis` and `FT_Var_Named_Style` structs. |
 | `freetype` | — | The `FT_FACE_FLAG_*`, `FT_STYLE_FLAG_*`, `FT_SFNT_*`, `FT_LOAD_*`, `FT_RENDER_MODE_*` and `FT_PIXEL_MODE_*` constants, with values from the FreeType headers. |
 
 ### Translations
@@ -162,11 +163,12 @@ Every C parameter is its own PHP parameter, in C order. The only differences fro
 - `const char *` is a `string`. `const FT_Byte *` and its `FT_Long` size stay two parameters: `FT_New_Memory_Face($library, $bytes, strlen($bytes), 0, $face)`.
 - FreeType's integer types (`FT_Error`, `FT_UInt`, `FT_Long`, `FT_F26Dot6`, `FT_Fixed`, `FT_Pos`, enums) are `int`. FreeType's error codes are the return values.
 - A struct is a `final` class with one typed public property per field, under the field's name, zero by default. A `char` array field is its bytes as a `string`, another array field a list of ints, a pointer field an `int` address. `FT_Bitmap::$buffer` is the bitmap's `rows * abs(pitch)` bytes. `FT_Get_Sfnt_Table()` returns a copy of the table its tag names, or `null`. A struct property that was `unset()` is not read as 0: passing the struct throws PHP's `Error` for an uninitialized typed property.
-- `FT_Library`, `FT_Face`, `FT_Size`, `FT_GlyphSlot` and `FT_Outline` are `final` handles with a private constructor, not cloneable or serializable, with `pointer(): int` and `static fromPointer(int $pointer): static`. `fromPointer()` trusts any address. The same native pointer and class in one thread is the same PHP object. A handle's properties read the native record each time PHP reads them, and so do `isset()`, `empty()`, `var_dump()` and `print_r()`.
+- A pointer to an array of structs whose length the record gives is a list of struct copies that long: `FT_MM_Var::$axis` (`num_axis` `FT_Var_Axis`) and `FT_MM_Var::$namedstyle` (`num_namedstyles` `FT_Var_Named_Style`, each `coords` a list of `num_axis` ints). An `FT_Fixed *` argument is a list of ints, or `null` for NULL: `FT_Set_Var_Design_Coordinates($face, 1, [700 << 16])`.
+- `FT_Library`, `FT_Face`, `FT_Size`, `FT_GlyphSlot`, `FT_Outline` and `FT_MM_Var` are `final` handles with a private constructor, not cloneable or serializable, with `pointer(): int` and `static fromPointer(int $pointer): static`. `fromPointer()` trusts any address. The same native pointer and class in one thread is the same PHP object. A handle's properties read the native record each time PHP reads them, and so do `isset()`, `empty()`, `var_dump()` and `print_r()`.
 
 ### Lifetime
 
-Dropping the last PHP reference does not destroy the native object. `FT_Done_Face()` releases the face and the size, glyph slot and outline handles read from it; `FT_Done_FreeType()` releases the library and its faces. A released handle holds NULL, and FreeType answers its own error code when it receives one: `FT_Load_Glyph()` on a released face returns `0x23` (`FT_Err_Invalid_Face_Handle`).
+Dropping the last PHP reference does not destroy the native object. `FT_Done_Face()` releases the face and the size, glyph slot and outline handles read from it; `FT_Done_FreeType()` releases the library and its faces. `FT_Done_MM_Var()` releases the `FT_MM_Var` it frees. A released handle holds NULL, and FreeType answers its own error code when it receives one: `FT_Load_Glyph()` on a released face returns `0x23` (`FT_Err_Invalid_Face_Handle`).
 
 `FT_New_Memory_Face()` hands FreeType a copy of the string that the face owns and frees when its last reference goes, so the face can outlive `FT_Done_Face()` (another reference, such as an hb-ft font), the PHP objects and the request.
 
@@ -217,11 +219,11 @@ PHP_INI_SCAN_DIR=":/tmp/freetype-ini" php -d memory_limit=128M vendor/bin/pest
 ```
 
 ```console
-Tests:    5 skipped, 25 passed (85 assertions)
-Duration: 0.17s
+Tests:    8 skipped, 40 passed (145 assertions)
+Duration: 0.12s
 ```
 
-The five skipped tests are in [`tests/Probes`](tests/Probes): they run only against a probe build (`./configure --enable-freetype --enable-freetype-probes`, or `FREETYPE_CONFIGURE=--enable-freetype-probes ./install-macos.sh`), which can turn each refusal off to show the crash it prevents. Never install a probe build for use.
+The eight skipped tests are in [`tests/Probes`](tests/Probes): they run only against a probe build (`./configure --enable-freetype --enable-freetype-probes`, or `FREETYPE_CONFIGURE=--enable-freetype-probes ./install-macos.sh`), which can turn each refusal off to show the crash it prevents. Never install a probe build for use.
 
 The leading `:` keeps your PHP's own scan directory and adds the second one. If that PHP already loads an installed `freetype.so`, the suite warns `Module "freetype" is already loaded` and tests the installed one instead; copy the scan directory somewhere, replace its freetype ini with the line above, and point `PHP_INI_SCAN_DIR` at the copy without the colon. A module only loads in the PHP whose `phpize` built it: for Homebrew's ZTS build, run `phpize` and pass `--with-php-config` from `/opt/homebrew/opt/php@8.4-zts/bin`. Set `XDEBUG_MODE=off` for any timing you intend to read.
 

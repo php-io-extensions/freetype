@@ -14,6 +14,69 @@ function monoFont(): string
         : '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf';
 }
 
+/**
+ * Writes a variable font the tests know every value of, and answers its path. 1000 units an em; four
+ * axes in this order: 'wght' 100..400..900, 'wdth' 50..100..200, 'opsz' 8..12..144, 'slnt' -10..0..0.
+ * Glyph 1 ('A') is a triangle (0,0) (500,0) (250,500), 600 wide at the default; 'HVAR' makes it 200
+ * wider at the 'wght' maximum and 100 narrower at its minimum, and 'gvar' moves its top point 100 up
+ * at the 'wght' maximum. Two named instances: name ID 300 at wght 700, wdth 150, opsz 12, slnt -10, and
+ * name ID 301 at wght 200 and the other defaults. The file is removed at shutdown.
+ */
+function variableFont(): string
+{
+    $f2dot14 = static fn (float $v): string => pack('n', ((int) round($v * 16384)) & 0xFFFF);
+    $fixed = static fn (float $v): string => pack('N', ((int) round($v * 65536)) & 0xFFFFFFFF);
+    $axes = [['wght', 100, 400, 900], ['wdth', 50, 100, 200], ['opsz', 8, 12, 144], ['slnt', -10, 0, 0]];
+    $instances = [300 => [700, 150, 12, -10], 301 => [200, 100, 12, 0]];
+    $fvar = pack('n8', 1, 0, 16, 2, count($axes), 20, count($instances), 4 * count($axes) + 4);
+    foreach ($axes as $i => [$tag, $minimum, $default, $maximum]) {
+        $fvar .= $tag.$fixed($minimum).$fixed($default).$fixed($maximum).pack('n2', 0, 256 + $i);
+    }
+    foreach ($instances as $name => $coordinates) {
+        $fvar .= pack('n2', $name, 0).implode('', array_map($fixed, $coordinates));
+    }
+    // HVAR: two regions on 'wght' (its maximum, its minimum); the other axes take no part
+    $regions = [[1.0, 200], [-1.0, -100]];
+    $list = pack('n2', count($axes), count($regions));
+    $deltas = '';
+    foreach ($regions as [$peak, $delta]) {
+        $list .= $f2dot14(min(0.0, $peak)).$f2dot14($peak).$f2dot14(max(0.0, $peak)).str_repeat($f2dot14(0.0), 3 * (count($axes) - 1));
+        $deltas .= pack('n', $delta & 0xFFFF);
+    }
+    $data = pack('n3', 2, count($regions), count($regions)).pack('n*', ...array_keys($regions)).str_repeat("\0", 2 * count($regions)).$deltas;
+    // gvar: glyph 1, one tuple peaking at the 'wght' maximum, every point (3 and 4 phantom): the top point 100 up
+    $tuple = "\0".chr(0x80 | 6).chr(0x80 | 1).chr(0x40).pack('n', 100).chr(0x80 | 3);   // all points; x: 7 zeros; y: 2 zeros, +100, 4 zeros
+    $glyphData = pack('n2', 1, 4 + 4 + 2 * count($axes)).pack('n2', strlen($tuple), 0x8000 | 0x2000).$f2dot14(1.0).str_repeat($f2dot14(0.0), count($axes) - 1).$tuple;
+    $gvarHeader = 20 + 4 * 3;
+    $glyph = pack('n5', 1, 0, 0, 500, 500).pack('n2', 2, 0)."\x01\x01\x01".pack('n3', 0, 500, -250 & 0xFFFF).pack('n3', 0, 0, 500)."\0";
+    $tables = [
+        'head' => pack('N4n2', 0x00010000, 0, 0, 0x5F0F3CF5, 0, 1000).str_repeat("\0", 16).pack('n9', 0, 0, 500, 500, 0, 8, 2, 1, 0),
+        'hhea' => pack('Nn3', 0x00010000, 800, -200 & 0xFFFF, 0).str_repeat("\0", 24).pack('n', 2),
+        'maxp' => pack('Nn', 0x00005000, 2),
+        'hmtx' => pack('n4', 500, 0, 600, 0),
+        'cmap' => pack('n4N', 0, 1, 3, 10, 12).pack('n2N6', 12, 0, 28, 0, 1, 0x41, 0x41, 1),
+        'loca' => pack('N3', 0, 0, strlen($glyph)),
+        'glyf' => $glyph,
+        'fvar' => $fvar,
+        'HVAR' => pack('n2N4', 1, 0, 20, 0, 0, 0).pack('nNnN', 1, 12, 1, 12 + strlen($list)).$list.$data,
+        'gvar' => pack('n4Nn2N', 1, 0, count($axes), 0, $gvarHeader, 2, 1, $gvarHeader).pack('N3', 0, 0, strlen($glyphData)).$glyphData,
+    ];
+    $directory = $body = '';
+    $at = 12 + 16 * count($tables);
+    foreach ($tables as $tag => $table) {
+        $directory .= $tag.pack('N3', 0, $at + strlen($body), strlen($table));
+        $body .= $table.str_repeat("\0", (4 - strlen($table) % 4) % 4);
+    }
+    $path = tempnam(sys_get_temp_dir(), 'ft-variable').'.ttf';
+    file_put_contents($path, pack('Nn4', 0x00010000, count($tables), 0, 0, 0).$directory.$body);
+    register_shutdown_function(static function () use ($path): void {
+        @unlink($path);
+        @unlink(substr($path, 0, -4));
+    });
+
+    return $path;
+}
+
 function monoFamily(): string
 {
     return PHP_OS_FAMILY === 'Darwin' ? 'Menlo' : 'DejaVu Sans Mono';

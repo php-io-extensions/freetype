@@ -1,5 +1,12 @@
 # Log
 
+## 2026-11-16
+
+* **Variable fonts**: `FT_Get_MM_Var`, `FT_Done_MM_Var` and `FT_Set_Var_Design_Coordinates`, in their own stub (`FT_MM`). `FT_MM_Var` is a handle read field by field; its `axis` and `namedstyle` arrays are lists of struct copies, as long as the record says. One refusal, probed: a coordinate count past the list or below 0 (`freetype-var-coords-length`), since FreeType reads that many values. `phpft_fixed_list` is marshal. Coverage 17 / 224. [bindings](api/bindings.md), [structs](architecture/structs.md).
+* **Measured with FreeType 2.15.0**: unscaled outlines (`FT_LOAD_NO_SCALE`) and `advance` follow the coordinates through `gvar` and `HVAR`. A font that names no default instance gets one more `namedstyle` from FreeType, whose `coords` read 0 and `strid` 0. `FT_Get_MM_Var` on a font that does not vary answers `0x06` and leaves the out-parameter NULL.
+* **Tests**: `tests/VariationTest.php` writes its own variable font (`variableFont()` in `tests/Pest.php`: four axes, two named instances, `gvar` and `HVAR` on one glyph). Each part of `src/FT_MM.c` was broken once and the test named for it failed; the one change no test sees is boxing the out-parameter without checking the error, because FreeType leaves it NULL on an error.
+* README's function count was 13 before this change while 14 were bound: `FT_Outline_Decompose` was missing from it.
+
 ## 2026-11-08
 
 * **Version**: 0.11.1 in `PHP_FREETYPE_VERSION` (`php_freetype.h`) and the README's phpinfo block; nothing else changed.

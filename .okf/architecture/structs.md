@@ -5,7 +5,7 @@ description: C structs as final classes with one typed property per field, copie
 resource: src/FT_Size.c
 tags: [freetype, structs]
 status: draft
-generated: { by: claude/opus-5.5, at: 2026-11-05T12:00:00-05:00 }
+generated: { by: claude/opus-5.5, at: 2026-11-16T21:54:16-05:00 }
 sources:
   - id: macros
     resource: src/runtime.h
@@ -16,7 +16,9 @@ sources:
 
 A struct class is `final`, not cloneable, not serializable, with one typed public property per C field in field order under the C name, zero by default, and no constructor (`phpft_struct_setup`).[^macros]
 
-Out of FreeType, a struct is copied into a new object with `PHPFT_SET_LONG` (integer fields), `PHPFT_SET_BYTES` (a `char` array as its full-length bytes, `FT_Bitmap.buffer` as `rows * abs(pitch)` bytes) and `PHPFT_SET_LIST` (another array as a list of ints). A pointer field is its address as an `int`.[^macros]
+Out of FreeType, a struct is copied into a new object with `PHPFT_SET_LONG` (integer fields), `PHPFT_SET_BYTES` (a `char` array as its full-length bytes, `FT_Bitmap.buffer` as `rows * abs(pitch)` bytes) and `PHPFT_SET_LIST` (another array as a list of ints). A pointer field is its address as an `int`, except a pointer to an array of structs whose length the same record gives: `FT_MM_Var::$axis` and `$namedstyle` are lists of `num_axis` and `num_namedstyles` struct copies, and a named style's `coords` a list of `num_axis` ints.[^macros]
+
+Into FreeType, an `FT_Fixed *` argument is a list of ints copied into an `emalloc` array for the call (`phpft_fixed_list`), or `null` for NULL.
 
 Into FreeType, `FT_Set_Transform` reads the typed `int` properties of `FT_Matrix` and `FT_Vector` into C structs on the stack; a `null` argument passes NULL. A property that was `unset()` is read without the silent flag, so PHP throws its uninitialized-property `Error` and FreeType is not called.
 
