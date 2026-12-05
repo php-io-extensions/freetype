@@ -19,7 +19,11 @@
         "php": ">=8.4"
     },
     "require-dev": {
-        "pestphp/pest": "^4.0"
+        "pestphp/pest": "^4.0",
+        "ext-posi": "*"
+    },
+    "suggest": {
+        "ext-posi": "Only for the test suite: it reads the memory the outline and bitmap tests check. The package itself does not use it."
     },
     "config": {
         "allow-plugins": {

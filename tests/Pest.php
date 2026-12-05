@@ -77,6 +77,53 @@ function variableFont(): string
     return $path;
 }
 
+/**
+ * Writes a font of bitmaps only and answers its path: 1000 units an em, glyph 1 ('A') in one strike of 8 pixels to
+ * the em, 1 bit a pixel, 8 by 8 with every pixel on, 8 above the baseline and 8 wide. No glyph has an outline. The
+ * file is removed at shutdown.
+ */
+function strikeFont(): string
+{
+    $line = pack('c10x2', 8, 0, 8, 1, 0, 0, 0, 0, 8, 0);
+    $size = pack('N4', 56, 24, 1, 0).$line.$line.pack('n2C3c', 1, 1, 8, 8, 1, 1);
+    $tables = [
+        'head' => pack('N4n2', 0x00010000, 0, 0, 0x5F0F3CF5, 0, 1000).str_repeat("\0", 16).pack('n9', 0, 0, 1000, 1000, 0, 8, 2, 1, 0),
+        'hhea' => pack('Nn3', 0x00010000, 800, -200 & 0xFFFF, 0).str_repeat("\0", 24).pack('n', 2),
+        'maxp' => pack('Nn', 0x00005000, 2),
+        'hmtx' => pack('n4', 1000, 0, 1000, 0),
+        'cmap' => pack('n4N', 0, 1, 3, 10, 12).pack('n2N6', 12, 0, 28, 0, 1, 0x41, 0x41, 1),
+        // EBLC: one size; its array of one subtable for glyph 1; that subtable, format 1, images in EBDT from byte 4
+        'EBLC' => pack('N2', 0x00020000, 1).$size.pack('n2N', 1, 1, 8).pack('n2N3', 1, 1, 4, 0, 13),
+        // EBDT: glyph 1 in image format 1, small metrics (8 high, 8 wide, bearing 0 and 8, advance 8), a byte a row
+        'EBDT' => pack('N', 0x00020000).pack('C2c2C', 8, 8, 0, 8, 8).str_repeat("\xff", 8),
+    ];
+    $directory = $body = '';
+    $at = 12 + 16 * count($tables);
+    foreach ($tables as $tag => $table) {
+        $directory .= $tag.pack('N3', 0, $at + strlen($body), strlen($table));
+        $body .= $table.str_repeat("\0", (4 - strlen($table) % 4) % 4);
+    }
+    $path = tempnam(sys_get_temp_dir(), 'ft-strike').'.ttf';
+    file_put_contents($path, pack('Nn4', 0x00010000, count($tables), 0, 0, 0).$directory.$body);
+    register_shutdown_function(static function () use ($path): void {
+        @unlink($path);
+        @unlink(substr($path, 0, -4));
+    });
+
+    return $path;
+}
+
+/** The $count bytes at $address: copied into memory ext-posi holds, read there, and that memory freed. */
+function bytesAt(int $address, int $count): string
+{
+    $copy = posi_mem_alloc($count);
+    memcpy($copy, $address, $count);
+    $bytes = posi_mem_read($copy, $count);
+    posi_mem_free($copy);
+
+    return $bytes;
+}
+
 function monoFamily(): string
 {
     return PHP_OS_FAMILY === 'Darwin' ? 'Menlo' : 'DejaVu Sans Mono';

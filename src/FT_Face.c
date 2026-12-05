@@ -3,11 +3,13 @@
 
 zend_class_entry *phpft_ce_FT_Library;
 zend_class_entry *phpft_ce_FT_Face;
+static zend_class_entry *phpft_ce_FT_Bitmap_Size;
 
 PHPFT_HANDLE_METHODS(FT_Library)
 PHPFT_HANDLE_METHODS(FT_Face)
 
-/* FT_FaceRec fields, read from the native record each time PHP reads them. */
+/* FT_FaceRec fields, read from the native record each time PHP reads them. available_sizes points at
+ * num_fixed_sizes structs: it comes back as a list of fresh struct copies. */
 static zval *phpft_face_read(zend_object *obj, zend_string *name, int type, void **cache_slot, zval *rv)
 {
 	FT_Face face = phpft_handle_from(obj)->ptr;
@@ -22,6 +24,7 @@ static zval *phpft_face_read(zend_object *obj, zend_string *name, int type, void
 	PHPFT_LONG_FIELD(num_glyphs)
 	PHPFT_STRING_FIELD(family_name)
 	PHPFT_STRING_FIELD(style_name)
+	PHPFT_LONG_FIELD(num_fixed_sizes)
 	PHPFT_LONG_FIELD(units_per_EM)
 	PHPFT_LONG_FIELD(ascender)
 	PHPFT_LONG_FIELD(descender)
@@ -32,6 +35,22 @@ static zval *phpft_face_read(zend_object *obj, zend_string *name, int type, void
 	PHPFT_LONG_FIELD(underline_thickness)
 #undef PHPFT_LONG_FIELD
 #undef PHPFT_STRING_FIELD
+	if (zend_string_equals_literal(name, "available_sizes")) {
+		array_init_size(rv, face->num_fixed_sizes > 0 ? (uint32_t) face->num_fixed_sizes : 0);
+		for (FT_Int i = 0; i < face->num_fixed_sizes; i++) {
+			const FT_Bitmap_Size *s = &face->available_sizes[i];
+			zval size;
+
+			object_init_ex(&size, phpft_ce_FT_Bitmap_Size);
+			PHPFT_SET_LONG(&size, "height", s->height);
+			PHPFT_SET_LONG(&size, "width", s->width);
+			PHPFT_SET_LONG(&size, "size", s->size);
+			PHPFT_SET_LONG(&size, "x_ppem", s->x_ppem);
+			PHPFT_SET_LONG(&size, "y_ppem", s->y_ppem);
+			add_next_index_zval(rv, &size);
+		}
+		return rv;
+	}
 	if (zend_string_equals_literal(name, "glyph")) {
 		phpft_box(rv, face->glyph, phpft_ce_FT_GlyphSlot, obj);
 		return rv;
@@ -171,4 +190,6 @@ void phpft_register_FT_Face(int module_number)
 	phpft_handle_setup(phpft_ce_FT_Library, NULL);
 	phpft_ce_FT_Face = register_class_FT_Face();
 	phpft_handle_setup(phpft_ce_FT_Face, phpft_face_read);
+	phpft_ce_FT_Bitmap_Size = register_class_FT_Bitmap_Size();
+	phpft_struct_setup(phpft_ce_FT_Bitmap_Size);
 }

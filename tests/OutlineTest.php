@@ -53,6 +53,22 @@ it('passes 26.6 points and the user value to each callback', function (): void {
         ->and(abs($seen[0][0]))->toBeLessThan(32 * 64 * 2);
 });
 
+it('reads an outline\'s fields, its arrays as the addresses FreeType keeps', function (): void {
+    [$lib, $face] = monoFace();
+    FT_Load_Glyph($face, FT_Get_Char_Index($face, ord('O')), FT_LOAD_NO_SCALE);
+    $outline = $face->glyph->outline;
+    $ends = array_values(unpack('S*', bytesAt($outline->contours, 2 * $outline->n_contours)));
+    $tags = array_flip(array_map(static fn (int $tag): int => $tag & 3, unpack('C*', bytesAt($outline->tags, $outline->n_points))));
+
+    // O is two contours, the second ending at the last point; a TrueType glyph's tags are on the curve and conic.
+    expect($outline->n_contours)->toBe(2)
+        ->and($ends[1])->toBe($outline->n_points - 1)
+        ->and($ends[0])->toBeLessThan($ends[1])
+        ->and($outline->points)->not->toBe(0)
+        ->and(array_keys($tags))->toEqualCanonicalizing([FT_CURVE_TAG_ON, FT_CURVE_TAG_CONIC])
+        ->and($outline->flags & FT_OUTLINE_EVEN_ODD_FILL)->toBe(0);
+})->skip(! function_exists('posi_mem_read'), 'needs ext-posi to read an outline\'s memory');
+
 it('stops the walk at a non-zero return and answers it', function (): void {
     [$lib, $face, $outline] = monoOutline('O');
     $funcs = countingFuncs($calls);

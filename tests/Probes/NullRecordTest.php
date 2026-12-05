@@ -36,6 +36,16 @@ it('refuses a record read through fromPointer(0), which dereferences NULL (SIGSE
         ->and($off['signal'])->toBe(PROBE_SIGSEGV);
 });
 
+it('refuses an outline field read through fromPointer(0), which dereferences NULL (SIGSEGV) without the refusal', function (): void {
+    $code = 'return FT_Outline::fromPointer(0)->n_points;';
+
+    $kept = ftChild($code);
+    $off = ftChild($code, 'freetype-null-record');
+
+    expect($kept['threw'])->toBe('ValueError: FT_Outline holds NULL: it was released, or made from address 0')
+        ->and($off['signal'])->toBe(PROBE_SIGSEGV);
+});
+
 it('passes a released face to FreeType, which answers its own error code', function (): void {
     $code = sprintf(<<<'PHP'
         FT_Init_FreeType($lib);

@@ -1,5 +1,21 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 1f462787e76dfad8bccc40f57cd570d7516f8d73 */
+ * Stub hash: dc29f36503f7143c2a8b75ea81a55939d0e88c1b */
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FT_Bitmap_Init, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(1, abitmap, FT_Bitmap, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FT_Bitmap_Convert, 0, 4, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, library, FT_Library, 0)
+	ZEND_ARG_OBJ_INFO(0, source, FT_Bitmap, 0)
+	ZEND_ARG_OBJ_INFO(1, target, FT_Bitmap, 0)
+	ZEND_ARG_TYPE_INFO(0, alignment, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FT_Bitmap_Done, 0, 2, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, library, FT_Library, 0)
+	ZEND_ARG_OBJ_INFO(1, bitmap, FT_Bitmap, 0)
+ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FT_Load_Glyph, 0, 3, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, face, FT_Face, 0)
@@ -45,6 +61,9 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_FT_Outline_fromPointer arginfo_class_FT_GlyphSlot_fromPointer
 
+ZEND_FUNCTION(FT_Bitmap_Init);
+ZEND_FUNCTION(FT_Bitmap_Convert);
+ZEND_FUNCTION(FT_Bitmap_Done);
 ZEND_FUNCTION(FT_Load_Glyph);
 ZEND_FUNCTION(FT_Render_Glyph);
 ZEND_FUNCTION(FT_Set_Transform);
@@ -58,6 +77,9 @@ ZEND_METHOD(FT_Outline, pointer);
 ZEND_METHOD(FT_Outline, fromPointer);
 
 static const zend_function_entry ext_functions[] = {
+	ZEND_FE(FT_Bitmap_Init, arginfo_FT_Bitmap_Init)
+	ZEND_FE(FT_Bitmap_Convert, arginfo_FT_Bitmap_Convert)
+	ZEND_FE(FT_Bitmap_Done, arginfo_FT_Bitmap_Done)
 	ZEND_FE(FT_Load_Glyph, arginfo_FT_Load_Glyph)
 	ZEND_FE(FT_Render_Glyph, arginfo_FT_Render_Glyph)
 	ZEND_FE(FT_Set_Transform, arginfo_FT_Set_Transform)
@@ -125,6 +147,20 @@ static void register_FT_Glyph_symbols(int module_number)
 	REGISTER_LONG_CONSTANT("FT_PIXEL_MODE_LCD_V", FT_PIXEL_MODE_LCD_V, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FT_PIXEL_MODE_BGRA", FT_PIXEL_MODE_BGRA, CONST_PERSISTENT);
 	REGISTER_LONG_CONSTANT("FT_PIXEL_MODE_MAX", FT_PIXEL_MODE_MAX, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_OUTLINE_NONE", FT_OUTLINE_NONE, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_OUTLINE_OWNER", FT_OUTLINE_OWNER, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_OUTLINE_EVEN_ODD_FILL", FT_OUTLINE_EVEN_ODD_FILL, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_OUTLINE_REVERSE_FILL", FT_OUTLINE_REVERSE_FILL, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_OUTLINE_IGNORE_DROPOUTS", FT_OUTLINE_IGNORE_DROPOUTS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_OUTLINE_SMART_DROPOUTS", FT_OUTLINE_SMART_DROPOUTS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_OUTLINE_INCLUDE_STUBS", FT_OUTLINE_INCLUDE_STUBS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_OUTLINE_OVERLAP", FT_OUTLINE_OVERLAP, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_OUTLINE_HIGH_PRECISION", FT_OUTLINE_HIGH_PRECISION, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_OUTLINE_SINGLE_PASS", FT_OUTLINE_SINGLE_PASS, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_CURVE_TAG_ON", FT_CURVE_TAG_ON, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_CURVE_TAG_CONIC", FT_CURVE_TAG_CONIC, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_CURVE_TAG_CUBIC", FT_CURVE_TAG_CUBIC, CONST_PERSISTENT);
+	REGISTER_LONG_CONSTANT("FT_CURVE_TAG_HAS_SCANMODE", FT_CURVE_TAG_HAS_SCANMODE, CONST_PERSISTENT);
 }
 
 static zend_class_entry *register_class_FT_GlyphSlot(void)
@@ -207,6 +243,42 @@ static zend_class_entry *register_class_FT_Outline(void)
 
 	INIT_CLASS_ENTRY(ce, "FT_Outline", class_FT_Outline_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_n_contours_default_value;
+	ZVAL_UNDEF(&property_n_contours_default_value);
+	zend_string *property_n_contours_name = zend_string_init("n_contours", sizeof("n_contours") - 1, 1);
+	zend_declare_typed_property(class_entry, property_n_contours_name, &property_n_contours_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_n_contours_name);
+
+	zval property_n_points_default_value;
+	ZVAL_UNDEF(&property_n_points_default_value);
+	zend_string *property_n_points_name = zend_string_init("n_points", sizeof("n_points") - 1, 1);
+	zend_declare_typed_property(class_entry, property_n_points_name, &property_n_points_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_n_points_name);
+
+	zval property_points_default_value;
+	ZVAL_UNDEF(&property_points_default_value);
+	zend_string *property_points_name = zend_string_init("points", sizeof("points") - 1, 1);
+	zend_declare_typed_property(class_entry, property_points_name, &property_points_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_points_name);
+
+	zval property_tags_default_value;
+	ZVAL_UNDEF(&property_tags_default_value);
+	zend_string *property_tags_name = zend_string_init("tags", sizeof("tags") - 1, 1);
+	zend_declare_typed_property(class_entry, property_tags_name, &property_tags_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_tags_name);
+
+	zval property_contours_default_value;
+	ZVAL_UNDEF(&property_contours_default_value);
+	zend_string *property_contours_name = zend_string_init("contours", sizeof("contours") - 1, 1);
+	zend_declare_typed_property(class_entry, property_contours_name, &property_contours_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_contours_name);
+
+	zval property_flags_default_value;
+	ZVAL_UNDEF(&property_flags_default_value);
+	zend_string *property_flags_name = zend_string_init("flags", sizeof("flags") - 1, 1);
+	zend_declare_typed_property(class_entry, property_flags_name, &property_flags_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_flags_name);
 
 	return class_entry;
 }
@@ -351,9 +423,9 @@ static zend_class_entry *register_class_FT_Bitmap(void)
 	zend_string_release(property_pitch_name);
 
 	zval property_buffer_default_value;
-	ZVAL_EMPTY_STRING(&property_buffer_default_value);
+	ZVAL_LONG(&property_buffer_default_value, 0);
 	zend_string *property_buffer_name = zend_string_init("buffer", sizeof("buffer") - 1, 1);
-	zend_declare_typed_property(class_entry, property_buffer_name, &property_buffer_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING));
+	zend_declare_typed_property(class_entry, property_buffer_name, &property_buffer_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
 	zend_string_release(property_buffer_name);
 
 	zval property_num_grays_default_value;

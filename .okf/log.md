@@ -1,5 +1,19 @@
 # Log
 
+## 2026-12-04
+
+* **`FT_Bitmap::$buffer` is an address.** It was a copy of the bytes; by the struct rule a pointer field is its address, and only an address lets FreeType's own buffer pass through. `FT_GlyphSlot::$bitmap` and `FT_Bitmap_Init` give it so. README's example copies the bytes with ext-posi and prints what it printed before.
+* **`FT_Bitmap_Convert` and `FT_Bitmap_Done`**, now that `$buffer` is the address. Each `FT_Bitmap` argument is read into a C struct for the call (`phpft_bitmap_in`); the one FreeType writes is by reference and replaced by a copy. Measured on FreeType 2.15.0: a 1-bit 8 by 8 strike converts to a byte a pixel, pitch 8, each pixel 1 and `num_grays` 2; `FT_Bitmap_Done` leaves every field 0. 21 functions.
+* **`FT_Outline`'s fields**: `n_contours`, `n_points`, `points`, `tags`, `contours` and `flags`, read from the record as the slot's are, the arrays as addresses. A read through a handle holding NULL is the existing `freetype-null-record` refusal; its probe gains the `FT_Outline` case.
+* **`FT_Face::$num_fixed_sizes` and `$available_sizes`**, the latter a list of `FT_Bitmap_Size` copies, as `FT_MM_Var::$axis` is.
+* **`FT_OUTLINE_*` and `FT_CURVE_TAG_*`**: an outline's flags and its tags, read through `FT_CURVE_TAG()`'s two bits.
+* **Tests**: `strikeFont()` in `tests/Pest.php` writes a font of bitmaps only, one 8-pixel strike of one glyph in `EBLC` and `EBDT`, which both CI machines can open; `bytesAt()` copies the bytes at an address with ext-posi, a test-only `require-dev` as in ext-letters; the cases that read memory skip without it.
+
+* **`FT_Select_Size`**: the strike of a bitmap face, by index. FreeType 2.13.2 answers `0x23` for a face with no strikes and `0x06` for an index outside them. 19 functions.
+* **`FT_Bitmap_Init`**: FreeType's empty `FT_Bitmap`, copied out by reference. The copy of an `FT_Bitmap` is one glue function, `phpft_bitmap_out`, which the glyph slot's `bitmap` reads too.
+* **`FT_Bitmap_Convert` and `FT_Bitmap_Done` are not bound**: both free the target's `buffer` with the library's memory and `FT_Bitmap_Convert` allocates a new one (`src/base/ftbitmap.c` at `VER-2-13-2`, lines 526, 542, 1137). While `FT_Bitmap::$buffer` is a copy of the bytes, FreeType would free PHP's memory and the buffer it allocates would be lost. They wait on `$buffer` as the address.
+* **Tests**: `SizeTest` writes its own one-strike BDF face (12 pixels) and opens it with `FT_New_Memory_Face`; the face with no strikes is `variableFont()`.
+
 ## 2026-11-16
 
 * **Variable fonts**: `FT_Get_MM_Var`, `FT_Done_MM_Var` and `FT_Set_Var_Design_Coordinates`, in their own stub (`FT_MM`). `FT_MM_Var` is a handle read field by field; its `axis` and `namedstyle` arrays are lists of struct copies, as long as the record says. One refusal, probed: a coordinate count past the list or below 0 (`freetype-var-coords-length`), since FreeType reads that many values. `phpft_fixed_list` is marshal. Coverage 17 / 224. [bindings](api/bindings.md), [structs](architecture/structs.md).

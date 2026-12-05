@@ -1,5 +1,6 @@
 #include "runtime.h"
 #include FT_OUTLINE_H
+#include FT_BITMAP_H
 #include "../stubs/FT_Glyph_arginfo.h"
 
 zend_class_entry *phpft_ce_FT_GlyphSlot;
@@ -20,6 +21,50 @@ static FT_Long phpft_long_prop(zend_object *obj, const char *name, size_t len)
 	zval rv, *value = zend_read_property(obj->ce, obj, name, len, false, &rv);
 
 	return Z_TYPE_P(value) == IS_LONG ? (FT_Long) Z_LVAL_P(value) : 0;
+}
+
+/* A new FT_Bitmap struct object in rv, a copy of b. */
+static void phpft_bitmap_out(zval *rv, const FT_Bitmap *b)
+{
+	object_init_ex(rv, phpft_ce_FT_Bitmap);
+	PHPFT_SET_LONG(rv, "rows", b->rows);
+	PHPFT_SET_LONG(rv, "width", b->width);
+	PHPFT_SET_LONG(rv, "pitch", b->pitch);
+	PHPFT_SET_LONG(rv, "buffer", (uintptr_t) b->buffer);
+	PHPFT_SET_LONG(rv, "num_grays", b->num_grays);
+	PHPFT_SET_LONG(rv, "pixel_mode", b->pixel_mode);
+	PHPFT_SET_LONG(rv, "palette_mode", b->palette_mode);
+	PHPFT_SET_LONG(rv, "palette", (uintptr_t) b->palette);
+}
+
+/* An FT_Bitmap struct object's fields copied into b. A field that was unset() throws PHP's own Error, which
+ * the caller checks with EG(exception). */
+static void phpft_bitmap_in(FT_Bitmap *b, zend_object *obj)
+{
+	b->rows = (unsigned int) phpft_long_prop(obj, ZEND_STRL("rows"));
+	b->width = (unsigned int) phpft_long_prop(obj, ZEND_STRL("width"));
+	b->pitch = (int) phpft_long_prop(obj, ZEND_STRL("pitch"));
+	b->buffer = (unsigned char *) (uintptr_t) phpft_long_prop(obj, ZEND_STRL("buffer"));
+	b->num_grays = (unsigned short) phpft_long_prop(obj, ZEND_STRL("num_grays"));
+	b->pixel_mode = (unsigned char) phpft_long_prop(obj, ZEND_STRL("pixel_mode"));
+	b->palette_mode = (unsigned char) phpft_long_prop(obj, ZEND_STRL("palette_mode"));
+	b->palette = (void *) (uintptr_t) phpft_long_prop(obj, ZEND_STRL("palette"));
+}
+
+/* FT_Outline fields, read from the native record each time PHP reads them; the three arrays as addresses. */
+static zval *phpft_outline_read(zend_object *obj, zend_string *name, int type, void **cache_slot, zval *rv)
+{
+	FT_Outline *outline = phpft_handle_from(obj)->ptr;
+	const char *n = ZSTR_VAL(name);
+
+	if (strcmp(n, "n_contours") == 0) { ZVAL_LONG(rv, (zend_long) outline->n_contours); return rv; }
+	if (strcmp(n, "n_points") == 0) { ZVAL_LONG(rv, (zend_long) outline->n_points); return rv; }
+	if (strcmp(n, "points") == 0) { ZVAL_LONG(rv, (zend_long) (uintptr_t) outline->points); return rv; }
+	if (strcmp(n, "tags") == 0) { ZVAL_LONG(rv, (zend_long) (uintptr_t) outline->tags); return rv; }
+	if (strcmp(n, "contours") == 0) { ZVAL_LONG(rv, (zend_long) (uintptr_t) outline->contours); return rv; }
+	if (strcmp(n, "flags") == 0) { ZVAL_LONG(rv, (zend_long) outline->flags); return rv; }
+
+	return zend_std_read_property(obj, name, type, cache_slot, rv);
 }
 
 static zval *phpft_slot_read(zend_object *obj, zend_string *name, int type, void **cache_slot, zval *rv)
@@ -52,18 +97,7 @@ static zval *phpft_slot_read(zend_object *obj, zend_string *name, int type, void
 		return rv;
 	}
 	if (strcmp(n, "bitmap") == 0) {
-		const FT_Bitmap *b = &slot->bitmap;
-		size_t bytes = b->buffer != NULL ? (size_t) b->rows * (size_t) abs(b->pitch) : 0;
-
-		object_init_ex(rv, phpft_ce_FT_Bitmap);
-		PHPFT_SET_LONG(rv, "rows", b->rows);
-		PHPFT_SET_LONG(rv, "width", b->width);
-		PHPFT_SET_LONG(rv, "pitch", b->pitch);
-		PHPFT_SET_BYTES(rv, "buffer", bytes != 0 ? (const char *) b->buffer : "", bytes);
-		PHPFT_SET_LONG(rv, "num_grays", b->num_grays);
-		PHPFT_SET_LONG(rv, "pixel_mode", b->pixel_mode);
-		PHPFT_SET_LONG(rv, "palette_mode", b->palette_mode);
-		PHPFT_SET_LONG(rv, "palette", (uintptr_t) b->palette);
+		phpft_bitmap_out(rv, &slot->bitmap);
 		return rv;
 	}
 	if (strcmp(n, "outline") == 0) {
@@ -98,6 +132,66 @@ ZEND_FUNCTION(FT_Render_Glyph)
 	ZEND_PARSE_PARAMETERS_END();
 
 	RETURN_LONG(FT_Render_Glyph(phpft_handle_ptr(slot), (FT_Render_Mode) render_mode));
+}
+
+ZEND_FUNCTION(FT_Bitmap_Init)
+{
+	zval *abitmap, out;
+	FT_Bitmap bitmap;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_ZVAL(abitmap)
+	ZEND_PARSE_PARAMETERS_END();
+
+	FT_Bitmap_Init(&bitmap);
+	phpft_bitmap_out(&out, &bitmap);
+	ZEND_TRY_ASSIGN_REF_TMP(abitmap, &out);
+}
+
+ZEND_FUNCTION(FT_Bitmap_Convert)
+{
+	zval *library, *source, *target, out;
+	zend_long alignment;
+	FT_Bitmap from, to;
+	FT_Error error;
+
+	ZEND_PARSE_PARAMETERS_START(4, 4)
+		Z_PARAM_OBJECT_OF_CLASS(library, phpft_ce_FT_Library)
+		Z_PARAM_OBJECT_OF_CLASS(source, phpft_ce_FT_Bitmap)
+		Z_PARAM_OBJECT_OF_CLASS_EX(target, phpft_ce_FT_Bitmap, 0, 1)
+		Z_PARAM_LONG(alignment)
+	ZEND_PARSE_PARAMETERS_END();
+
+	phpft_bitmap_in(&from, Z_OBJ_P(source));
+	phpft_bitmap_in(&to, Z_OBJ_P(target));
+	if (EG(exception)) {
+		RETURN_THROWS();
+	}
+	error = FT_Bitmap_Convert(phpft_handle_ptr(library), &from, &to, (FT_Int) alignment);
+	phpft_bitmap_out(&out, &to);
+	ZEND_TRY_ASSIGN_REF_TMP(ZEND_CALL_ARG(execute_data, 3), &out);
+	RETURN_LONG(error);
+}
+
+ZEND_FUNCTION(FT_Bitmap_Done)
+{
+	zval *library, *bitmap, out;
+	FT_Bitmap done;
+	FT_Error error;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(library, phpft_ce_FT_Library)
+		Z_PARAM_OBJECT_OF_CLASS_EX(bitmap, phpft_ce_FT_Bitmap, 0, 1)
+	ZEND_PARSE_PARAMETERS_END();
+
+	phpft_bitmap_in(&done, Z_OBJ_P(bitmap));
+	if (EG(exception)) {
+		RETURN_THROWS();
+	}
+	error = FT_Bitmap_Done(phpft_handle_ptr(library), &done);
+	phpft_bitmap_out(&out, &done);
+	ZEND_TRY_ASSIGN_REF_TMP(ZEND_CALL_ARG(execute_data, 2), &out);
+	RETURN_LONG(error);
 }
 
 ZEND_FUNCTION(FT_Set_Transform)
@@ -270,7 +364,7 @@ void phpft_register_FT_Glyph(int module_number)
 	phpft_ce_FT_GlyphSlot = register_class_FT_GlyphSlot();
 	phpft_handle_setup(phpft_ce_FT_GlyphSlot, phpft_slot_read);
 	phpft_ce_FT_Outline = register_class_FT_Outline();
-	phpft_handle_setup(phpft_ce_FT_Outline, NULL);
+	phpft_handle_setup(phpft_ce_FT_Outline, phpft_outline_read);
 	phpft_ce_FT_Glyph_Metrics = register_class_FT_Glyph_Metrics();
 	phpft_struct_setup(phpft_ce_FT_Glyph_Metrics);
 	phpft_ce_FT_Vector = register_class_FT_Vector();

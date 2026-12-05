@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: bf045c091a68656ca4643aaf7c268544513d68a9 */
+ * Stub hash: 7ce90a803946b2d34aeab65c07e64647d9067c09 */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FT_Init_FreeType, 0, 1, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(1, alibrary, FT_Library, 1)
@@ -138,6 +138,18 @@ static zend_class_entry *register_class_FT_Face(void)
 	zend_declare_typed_property(class_entry, property_style_name_name, &property_style_name_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING|MAY_BE_NULL));
 	zend_string_release(property_style_name_name);
 
+	zval property_num_fixed_sizes_default_value;
+	ZVAL_UNDEF(&property_num_fixed_sizes_default_value);
+	zend_string *property_num_fixed_sizes_name = zend_string_init("num_fixed_sizes", sizeof("num_fixed_sizes") - 1, 1);
+	zend_declare_typed_property(class_entry, property_num_fixed_sizes_name, &property_num_fixed_sizes_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_num_fixed_sizes_name);
+
+	zval property_available_sizes_default_value;
+	ZVAL_UNDEF(&property_available_sizes_default_value);
+	zend_string *property_available_sizes_name = zend_string_init("available_sizes", sizeof("available_sizes") - 1, 1);
+	zend_declare_typed_property(class_entry, property_available_sizes_name, &property_available_sizes_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_ARRAY));
+	zend_string_release(property_available_sizes_name);
+
 	zval property_units_per_EM_default_value;
 	ZVAL_UNDEF(&property_units_per_EM_default_value);
 	zend_string *property_units_per_EM_name = zend_string_init("units_per_EM", sizeof("units_per_EM") - 1, 1);
@@ -199,6 +211,46 @@ static zend_class_entry *register_class_FT_Face(void)
 	zend_string *property_size_class_FT_Size = zend_string_init("FT_Size", sizeof("FT_Size")-1, 1);
 	zend_declare_typed_property(class_entry, property_size_name, &property_size_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_CLASS(property_size_class_FT_Size, 0, MAY_BE_NULL));
 	zend_string_release(property_size_name);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_FT_Bitmap_Size(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "FT_Bitmap_Size", NULL);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
+
+	zval property_height_default_value;
+	ZVAL_LONG(&property_height_default_value, 0);
+	zend_string *property_height_name = zend_string_init("height", sizeof("height") - 1, 1);
+	zend_declare_typed_property(class_entry, property_height_name, &property_height_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_height_name);
+
+	zval property_width_default_value;
+	ZVAL_LONG(&property_width_default_value, 0);
+	zend_string *property_width_name = zend_string_init("width", sizeof("width") - 1, 1);
+	zend_declare_typed_property(class_entry, property_width_name, &property_width_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_width_name);
+
+	zval property_size_default_value;
+	ZVAL_LONG(&property_size_default_value, 0);
+	zend_string *property_size_name = zend_string_init("size", sizeof("size") - 1, 1);
+	zend_declare_typed_property(class_entry, property_size_name, &property_size_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_size_name);
+
+	zval property_x_ppem_default_value;
+	ZVAL_LONG(&property_x_ppem_default_value, 0);
+	zend_string *property_x_ppem_name = zend_string_init("x_ppem", sizeof("x_ppem") - 1, 1);
+	zend_declare_typed_property(class_entry, property_x_ppem_name, &property_x_ppem_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_x_ppem_name);
+
+	zval property_y_ppem_default_value;
+	ZVAL_LONG(&property_y_ppem_default_value, 0);
+	zend_string *property_y_ppem_name = zend_string_init("y_ppem", sizeof("y_ppem") - 1, 1);
+	zend_declare_typed_property(class_entry, property_y_ppem_name, &property_y_ppem_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_LONG));
+	zend_string_release(property_y_ppem_name);
 
 	return class_entry;
 }

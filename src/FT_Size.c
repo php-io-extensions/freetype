@@ -68,6 +68,19 @@ ZEND_FUNCTION(FT_Set_Pixel_Sizes)
 	RETURN_LONG(FT_Set_Pixel_Sizes(phpft_handle_ptr(face), (FT_UInt) pixel_width, (FT_UInt) pixel_height));
 }
 
+ZEND_FUNCTION(FT_Select_Size)
+{
+	zval *face;
+	zend_long strike_index;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJECT_OF_CLASS(face, phpft_ce_FT_Face)
+		Z_PARAM_LONG(strike_index)
+	ZEND_PARSE_PARAMETERS_END();
+
+	RETURN_LONG(FT_Select_Size(phpft_handle_ptr(face), (FT_Int) strike_index));
+}
+
 static void phpft_tt_header(zval *rv, const TT_Header *t)
 {
 	object_init_ex(rv, phpft_ce_TT_Header);

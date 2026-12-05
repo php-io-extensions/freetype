@@ -23,6 +23,26 @@ it('opens the mono test font and reads its record', function (): void {
         ->and(FT_Done_FreeType($lib))->toBe(0);
 });
 
+it('reads a face\'s strikes as copies of its available sizes', function (): void {
+    FT_Init_FreeType($lib);
+    FT_New_Face($lib, strikeFont(), 0, $face);
+    $sizes = $face->available_sizes;
+
+    // One strike of 8 pixels to the em, 8 high and 8 wide; size, x_ppem and y_ppem in 26.6.
+    expect($face->num_fixed_sizes)->toBe(1)
+        ->and($face->face_flags & FT_FACE_FLAG_FIXED_SIZES)->toBe(FT_FACE_FLAG_FIXED_SIZES)
+        ->and($sizes)->toHaveCount(1)
+        ->and($sizes[0])->toBeInstanceOf(FT_Bitmap_Size::class)
+        ->and([$sizes[0]->height, $sizes[0]->width, $sizes[0]->size, $sizes[0]->x_ppem, $sizes[0]->y_ppem])->toBe([8, 8, 8 * 64, 8 * 64, 8 * 64])
+        ->and($face->available_sizes[0])->not->toBe($sizes[0]);
+});
+
+it('reads no strikes of a face with none', function (): void {
+    [$lib, $face] = monoFace();
+
+    expect([$face->num_fixed_sizes, $face->available_sizes])->toBe([0, []]);
+});
+
 it('answers FreeType error codes for a missing file and a non-font', function (): void {
     FT_Init_FreeType($lib);
 

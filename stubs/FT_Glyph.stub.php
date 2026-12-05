@@ -261,6 +261,90 @@ const FT_PIXEL_MODE_BGRA = UNKNOWN;
 const FT_PIXEL_MODE_MAX = UNKNOWN;
 
 /**
+ * @var int
+ * @cvalue FT_OUTLINE_NONE
+ */
+const FT_OUTLINE_NONE = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_OUTLINE_OWNER
+ */
+const FT_OUTLINE_OWNER = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_OUTLINE_EVEN_ODD_FILL
+ */
+const FT_OUTLINE_EVEN_ODD_FILL = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_OUTLINE_REVERSE_FILL
+ */
+const FT_OUTLINE_REVERSE_FILL = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_OUTLINE_IGNORE_DROPOUTS
+ */
+const FT_OUTLINE_IGNORE_DROPOUTS = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_OUTLINE_SMART_DROPOUTS
+ */
+const FT_OUTLINE_SMART_DROPOUTS = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_OUTLINE_INCLUDE_STUBS
+ */
+const FT_OUTLINE_INCLUDE_STUBS = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_OUTLINE_OVERLAP
+ */
+const FT_OUTLINE_OVERLAP = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_OUTLINE_HIGH_PRECISION
+ */
+const FT_OUTLINE_HIGH_PRECISION = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_OUTLINE_SINGLE_PASS
+ */
+const FT_OUTLINE_SINGLE_PASS = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_CURVE_TAG_ON
+ */
+const FT_CURVE_TAG_ON = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_CURVE_TAG_CONIC
+ */
+const FT_CURVE_TAG_CONIC = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_CURVE_TAG_CUBIC
+ */
+const FT_CURVE_TAG_CUBIC = UNKNOWN;
+
+/**
+ * @var int
+ * @cvalue FT_CURVE_TAG_HAS_SCANMODE
+ */
+const FT_CURVE_TAG_HAS_SCANMODE = UNKNOWN;
+
+/**
  * An FT_GlyphSlot. Its face owns it: FT_Done_Face releases it. fromPointer() trusts any address other than 0.
  * The properties read the FT_GlyphSlotRec fields of the same names each time PHP reads them; struct fields
  * come back as fresh copies.
@@ -287,10 +371,19 @@ final class FT_GlyphSlot
 
 /**
  * The FT_Outline inside a glyph slot (FT_GlyphSlotRec.outline). Its slot owns it. fromPointer() trusts any
- * address other than 0.
+ * address other than 0. The properties read the FT_Outline fields of the same names each time PHP reads them;
+ * points, tags and contours are the addresses of the arrays FreeType keeps, n_points FT_Vector points, n_points
+ * tag bytes and n_contours contour ends, valid until the slot loads another glyph.
  */
 final class FT_Outline
 {
+    public readonly int $n_contours;
+    public readonly int $n_points;
+    public readonly int $points;
+    public readonly int $tags;
+    public readonly int $contours;
+    public readonly int $flags;
+
     private function __construct() {}
 
     public function pointer(): int {}
@@ -324,18 +417,29 @@ final class FT_Matrix
     public int $yy = 0;
 }
 
-/** buffer is the rows * abs(pitch) bytes the bitmap holds; palette is an address. */
+/**
+ * buffer and palette are addresses. Passed into FreeType, the fields are copied into an FT_Bitmap for the call and
+ * its addresses are trusted, as fromPointer() trusts one.
+ */
 final class FT_Bitmap
 {
     public int $rows = 0;
     public int $width = 0;
     public int $pitch = 0;
-    public string $buffer = '';
+    public int $buffer = 0;
     public int $num_grays = 0;
     public int $pixel_mode = 0;
     public int $palette_mode = 0;
     public int $palette = 0;
 }
+
+function FT_Bitmap_Init(?FT_Bitmap &$abitmap): void {}
+
+/** $target is read for the call and replaced by a copy of what FreeType wrote into it. */
+function FT_Bitmap_Convert(FT_Library $library, FT_Bitmap $source, FT_Bitmap &$target, int $alignment): int {}
+
+/** $bitmap is read for the call and replaced by a copy of what FreeType wrote into it. */
+function FT_Bitmap_Done(FT_Library $library, FT_Bitmap &$bitmap): int {}
 
 function FT_Load_Glyph(FT_Face $face, int $glyph_index, int $load_flags): int {}
 

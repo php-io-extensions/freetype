@@ -193,6 +193,8 @@ function FT_Set_Char_Size(FT_Face $face, int $char_width, int $char_height, int 
 
 function FT_Set_Pixel_Sizes(FT_Face $face, int $pixel_width, int $pixel_height): int {}
 
+function FT_Select_Size(FT_Face $face, int $strike_index): int {}
+
 /** A copy of the table $tag names, or null when the face has none. */
 function FT_Get_Sfnt_Table(FT_Face $face, int $tag): TT_Header|TT_HoriHeader|TT_VertHeader|TT_OS2|TT_Postscript|TT_PCLT|TT_MaxProfile|null {}
 

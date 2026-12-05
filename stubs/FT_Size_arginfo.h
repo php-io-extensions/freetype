@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 714066fcebcc159fc31f6d8d09c60315c64d8f79 */
+ * Stub hash: 5f919ac6a9c484fb05194b5dbf3647ee13d042bc */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FT_Set_Char_Size, 0, 5, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, face, FT_Face, 0)
@@ -13,6 +13,11 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FT_Set_Pixel_Sizes, 0, 3, IS_LON
 	ZEND_ARG_OBJ_INFO(0, face, FT_Face, 0)
 	ZEND_ARG_TYPE_INFO(0, pixel_width, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, pixel_height, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_FT_Select_Size, 0, 2, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, face, FT_Face, 0)
+	ZEND_ARG_TYPE_INFO(0, strike_index, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_TYPE_MASK_EX(arginfo_FT_Get_Sfnt_Table, 0, 2, TT_Header|TT_HoriHeader|TT_VertHeader|TT_OS2|TT_Postscript|TT_PCLT|TT_MaxProfile, MAY_BE_NULL)
@@ -37,6 +42,7 @@ ZEND_END_ARG_INFO()
 
 ZEND_FUNCTION(FT_Set_Char_Size);
 ZEND_FUNCTION(FT_Set_Pixel_Sizes);
+ZEND_FUNCTION(FT_Select_Size);
 ZEND_FUNCTION(FT_Get_Sfnt_Table);
 ZEND_FUNCTION(FT_Get_Char_Index);
 ZEND_METHOD(FT_Size, __construct);
@@ -46,6 +52,7 @@ ZEND_METHOD(FT_Size, fromPointer);
 static const zend_function_entry ext_functions[] = {
 	ZEND_FE(FT_Set_Char_Size, arginfo_FT_Set_Char_Size)
 	ZEND_FE(FT_Set_Pixel_Sizes, arginfo_FT_Set_Pixel_Sizes)
+	ZEND_FE(FT_Select_Size, arginfo_FT_Select_Size)
 	ZEND_FE(FT_Get_Sfnt_Table, arginfo_FT_Get_Sfnt_Table)
 	ZEND_FE(FT_Get_Char_Index, arginfo_FT_Get_Char_Index)
 	ZEND_FE_END
