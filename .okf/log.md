@@ -37,3 +37,7 @@
 
 * **`FT_Outline_Decompose`** and the `FT_Outline_Funcs` struct (`?Closure` members, as PHP cannot type a property `callable`). Each callback gets fresh `FT_Vector` copies and then `$user`; its int return passes through, and a PHP exception stops the walk and is rethrown. Two refusals, each probed: a null member, which FreeType calls through NULL (`freetype-outline-funcs`), and a callback that released the face or moved the outline's points, tags or contours, which FreeType goes on reading (`freetype-outline-walk`). A reload into the same arrays is not refused. `phpft_walk_call` is marshal. Coverage 14 / 224. [bindings](api/bindings.md).
 * **Probe runs**: run `tests/Probes` with a parent PHP that loads only freetype (`zhp -n -d extension=…/freetype.so`). With every Homebrew extension loaded in the parent, a child's SIGSEGV does not end it: it spins on the faulting instruction (seen with `freetype-null-record` as well). [build](runbooks/build.md).
+
+## 2026-12-12
+
+* **FreeType 2.13.3**: `FT_Outline`'s `tags` and `contours` became `unsigned char *` and `unsigned short *` (2.13.2 has `char *` and `short *`). The outline walk keeps its copies of the two addresses with the field's own type, so the module builds without a warning on both; it built and its suite passed on FreeType 2.13.2 (Ubuntu 24.04, NTS and ZTS), 2.13.3 (Debian trixie on the Pi 5) and 2.15.0 (Homebrew).

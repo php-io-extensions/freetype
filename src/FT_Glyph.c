@@ -243,8 +243,9 @@ typedef struct {
 	zval *outline;
 	FT_Outline *walked;
 	FT_Vector *points;
-	char *tags;
-	short *contours;
+	/* FT_Outline's own field types: char and short up to FreeType 2.13.2, unsigned from 2.13.3. */
+	__typeof__(((FT_Outline *) 0)->tags) tags;
+	__typeof__(((FT_Outline *) 0)->contours) contours;
 } phpft_walk;
 
 static const char *const phpft_walk_names[4] = { "move_to", "line_to", "conic_to", "cubic_to" };
