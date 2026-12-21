@@ -25,7 +25,7 @@ function monoFont(): string
 function variableFont(): string
 {
     $f2dot14 = static fn (float $v): string => pack('n', ((int) round($v * 16384)) & 0xFFFF);
-    $fixed = static fn (float $v): string => pack('N', ((int) round($v * 65536)) & 0xFFFFFFFF);
+    $fixed = static fn (float $v): string => pack('N', (int) round($v * 65536));
     $axes = [['wght', 100, 400, 900], ['wdth', 50, 100, 200], ['opsz', 8, 12, 144], ['slnt', -10, 0, 0]];
     $instances = [300 => [700, 150, 12, -10], 301 => [200, 100, 12, 0]];
     $fvar = pack('n8', 1, 0, 16, 2, count($axes), 20, count($instances), 4 * count($axes) + 4);

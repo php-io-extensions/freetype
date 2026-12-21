@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-21
+
+* **0.12.0** uses standard C `offsetof` for PHP 8.6 and packs signed 16.16 test values directly on 32-bit PHP. Pest v5 checks face release through a weak reference. Version tags trigger [APT and Homebrew builds](runbooks/build.md).
+
 ## 2026-12-04
 
 * **`FT_Bitmap::$buffer` is an address.** It was a copy of the bytes; by the struct rule a pointer field is its address, and only an address lets FreeType's own buffer pass through. `FT_GlyphSlot::$bitmap` and `FT_Bitmap_Init` give it so. README's example copies the bytes with ext-posi and prints what it printed before.

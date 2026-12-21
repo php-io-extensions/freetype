@@ -118,7 +118,7 @@ void phpft_handle_setup_in(phpft_handlers *handlers, zend_class_entry *ce, zend_
 	zend_object_handlers *h = &handlers->std;
 
 	memcpy(h, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-	h->offset = XtOffsetOf(phpft_handle, std);
+	h->offset = offsetof(phpft_handle, std);
 	h->free_obj = phpft_free_object;
 	h->clone_obj = NULL;
 	h->get_gc = phpft_get_gc;

@@ -7,6 +7,7 @@
 
 #include "php.h"
 #include "php_freetype.h"
+#include <stddef.h>
 #include <ft2build.h>
 #include FT_FREETYPE_H
 #include FT_TRUETYPE_TABLES_H
@@ -26,7 +27,7 @@ typedef struct {
 
 static zend_always_inline phpft_handle *phpft_handle_from(zend_object *obj)
 {
-	return (phpft_handle *) ((char *) obj - XtOffsetOf(phpft_handle, std));
+	return (phpft_handle *) ((char *) obj - offsetof(phpft_handle, std));
 }
 
 /* Handle class setup: object layout, no clone, not serializable, final. read is the class's
@@ -65,7 +66,7 @@ bool phpft_probe_off(const char *id);
 /* __construct (private, empty), pointer() and fromPointer() for a handle class. fromPointer(0) answers a
  * handle that holds NULL, which every FreeType call receives as NULL. Any other address is trusted. */
 #define PHPFT_HANDLE_METHODS(cls) \
-	ZEND_METHOD(cls, __construct) { ZEND_PARSE_PARAMETERS_NONE(); } \
+	ZEND_METHOD(cls, __construct) { (void) return_value; ZEND_PARSE_PARAMETERS_NONE(); } \
 	ZEND_METHOD(cls, pointer) { ZEND_PARSE_PARAMETERS_NONE(); RETURN_LONG((zend_long) (uintptr_t) phpft_handle_ptr(ZEND_THIS)); } \
 	ZEND_METHOD(cls, fromPointer) { zend_long p; ZEND_PARSE_PARAMETERS_START(1, 1) Z_PARAM_LONG(p) ZEND_PARSE_PARAMETERS_END(); \
 		zend_class_entry *scope = zend_get_called_scope(execute_data); \

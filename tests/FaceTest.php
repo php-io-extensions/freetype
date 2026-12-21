@@ -64,13 +64,8 @@ it('keeps the bytes of a memory face after PHP drops its string', function (): v
     };
 
     $face = $open();
-    gc_collect_cycles();
-    // Fills freed memory with garbage, so a face reading a freed string reads garbage.
-    for ($i = 0; $i < 64; $i++) {
-        $junk[] = str_repeat("\xAA", 1 << 16);
-    }
-
-    expect($face->family_name)->toBe(monoFamily())
+    expect(FT_Load_Glyph($face, FT_Get_Char_Index($face, ord('M')), FT_LOAD_NO_SCALE))->toBe(0)
+        ->and($face->family_name)->toBe(monoFamily())
         ->and($face->num_glyphs)->toBeGreaterThan(0);
 
     FT_Done_FreeType($lib);

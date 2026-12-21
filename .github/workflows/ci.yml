@@ -12,8 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
-        php: ['8.4', '8.5']
+        os: [ubuntu-24.04, macos-15, macos-26]
+        php: ['8.4', '8.5', '8.6']
         ts: [nts, zts]
 
     steps:
@@ -23,13 +23,13 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          tools: none
+          tools: composer
         env:
           phpts: ${{ matrix.ts == 'zts' && 'ts' || 'nts' }}
 
       - name: Install FreeType (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libfreetype-dev fonts-dejavu-core
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libfreetype-dev fonts-dejavu-core
 
       - name: Install FreeType (macOS)
         if: runner.os == 'macOS'
@@ -45,3 +45,26 @@ jobs:
         run: |
           php -n -d extension="$PWD/modules/freetype.so" -r 'exit(extension_loaded("freetype") ? 0 : 1);'
           php -n -d extension="$PWD/modules/freetype.so" --ri freetype
+
+      - name: Check out posi for the bitmap and outline memory tests
+        uses: actions/checkout@v4
+        with:
+          repository: php-io-extensions/posi
+          ref: v0.12.0
+          path: posi
+
+      - name: Build posi
+        working-directory: posi
+        run: |
+          phpize
+          ./configure --enable-posi
+          make -j"$(nproc 2>/dev/null || sysctl -n hw.ncpu)"
+
+      - name: Test
+        env:
+          XDEBUG_MODE: 'off'
+        run: |
+          composer install --no-interaction --no-progress
+          php -d extension="$PWD/posi/modules/posi.so" -r 'exit(function_exists("posi_mem_read") ? 0 : 1);'
+          php -d extension="$PWD/posi/modules/posi.so" -d extension="$PWD/modules/freetype.so" \
+            -d memory_limit=128M vendor/bin/pest --ci

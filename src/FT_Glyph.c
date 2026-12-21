@@ -143,6 +143,7 @@ ZEND_FUNCTION(FT_Bitmap_Init)
 		Z_PARAM_ZVAL(abitmap)
 	ZEND_PARSE_PARAMETERS_END();
 
+	(void) return_value;
 	FT_Bitmap_Init(&bitmap);
 	phpft_bitmap_out(&out, &bitmap);
 	ZEND_TRY_ASSIGN_REF_TMP(abitmap, &out);

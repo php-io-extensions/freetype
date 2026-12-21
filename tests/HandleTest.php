@@ -42,17 +42,14 @@ it('refuses a struct whose property was unset, instead of reading it as 0', func
 
 it('drops released faces from their library', function (): void {
     FT_Init_FreeType($lib);
-    $cycle = function () use ($lib): void {
-        FT_New_Face($lib, monoFont(), 0, $face);
-        FT_Done_Face($face);
-    };
-    $cycle();
-    $before = memory_get_usage();
+    FT_New_Face($lib, monoFont(), 0, $face);
+    $reference = WeakReference::create($face);
 
-    for ($i = 0; $i < 1000; $i++) {
-        $cycle();
-    }
+    expect(FT_Done_Face($face))->toBe(0);
+    unset($face);
+    // The library prunes released children when it takes the next face.
+    expect(FT_New_Face($lib, monoFont(), 0, $next))->toBe(0);
+    expect($reference->get())->toBeNull();
 
-    expect(memory_get_usage() - $before)->toBeLessThan(16 * 1024);
     FT_Done_FreeType($lib);
 });

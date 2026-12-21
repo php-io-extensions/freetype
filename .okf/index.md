@@ -4,7 +4,7 @@ okf_version: "0.2"
 
 # ext-freetype
 
-1:1 PHP bindings of FreeType 2 at the 2.13.2 API. Version 0.11.0. Linux and macOS.
+1:1 PHP bindings of FreeType 2 at the 2.13.2 API. Version 0.12.0. Linux and macOS.
 
 # API
 

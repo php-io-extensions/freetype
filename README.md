@@ -100,7 +100,21 @@ brew install pkgconf freetype php@8.4
 
 ## Installation
 
-### With PHP PIE (recommended)
+### With APT or Homebrew
+
+Follow the [APT repository setup](https://github.com/php-io-extensions/apt#install) or [Homebrew tap setup](https://github.com/php-io-extensions/homebrew-tap#install) for your PHP. Both package managers install the FreeType library automatically. For PHP 8.4, use the command for your system.
+
+```bash
+# Debian or Ubuntu
+sudo apt install php8.4-freetype
+
+# macOS on Apple silicon
+brew install php-io-extensions/tap/php8.4-freetype
+```
+
+For thread-safe PHP, use `php8.4-zts-freetype` in place of `php8.4-freetype`. Replace `8.4` with `8.5` or `8.6` to match your PHP.
+
+### With PHP PIE
 
 [PIE](https://github.com/php/pie) is the PHP Foundation's installer for extensions. It downloads the tagged source from Packagist, builds it against the PHP on your `PATH`, installs the module and enables it. `sudo` where your PHP's extension directory is root-owned, as on Debian; not on a Homebrew Mac. Install FreeType first:
 
@@ -144,7 +158,7 @@ $ php --ri freetype
 freetype
 
 freetype support => enabled
-Version => 0.11.1
+Version => 0.12.0
 FreeType headers => 2.15.0
 ```
 
@@ -212,7 +226,7 @@ Point your agent at the repo and it has the same context the maintainer has. Poi
 
 ## Running the test suite
 
-The suite is Pest v4: faces from a file and from memory, sizes, SFNT tables, glyph loading and rendering, transforms, emboldening, handle identity and release, and the coverage script. It runs on Linux and macOS, with Menlo on macOS and DejaVu Sans Mono on Linux (`fonts-dejavu-core`). Build the module, then enable it through an ini scan directory rather than `-d`, so the child processes the tests start load it too. The suite needs ext-posi for its memory tests; the package itself does not use it. ext-posi copies the memory an outline or a bitmap owns so those tests can read it, and without it they are skipped with a message naming ext-posi.
+The Pest v5 suite uses Menlo on macOS and DejaVu Sans Mono on Linux (`fonts-dejavu-core`). Install [ext-posi](https://github.com/php-io-extensions/posi) to check the contents of bitmap and outline buffers. Without it, two tests skip and the bitmap conversion test still checks the output fields and release. FreeType itself does not require ext-posi.
 
 ```bash
 git clone https://github.com/php-io-extensions/freetype.git
@@ -224,13 +238,12 @@ PHP_INI_SCAN_DIR=":/tmp/freetype-ini" php -d memory_limit=128M vendor/bin/pest
 ```
 
 ```console
-Tests:    9 skipped, 49 passed (177 assertions)
-Duration: 0.20s
+Tests:    9 skipped, 49 passed (181 assertions)
 ```
 
-The nine skipped tests are in [`tests/Probes`](tests/Probes): they run only against a probe build (`./configure --enable-freetype --enable-freetype-probes`, or `FREETYPE_CONFIGURE=--enable-freetype-probes ./install-macos.sh`), which can turn each refusal off to show the crash it prevents. Never install a probe build for use.
+With ext-posi loaded, the nine skipped tests are in [`tests/Probes`](tests/Probes): they run only against a probe build (`./configure --enable-freetype --enable-freetype-probes`, or `FREETYPE_CONFIGURE=--enable-freetype-probes ./install-macos.sh`), which can turn each refusal off to show the crash it prevents. Never install a probe build for use.
 
-The leading `:` keeps your PHP's own scan directory and adds the second one. If that PHP already loads an installed `freetype.so`, the suite warns `Module "freetype" is already loaded` and tests the installed one instead; copy the scan directory somewhere, replace its freetype ini with the line above, and point `PHP_INI_SCAN_DIR` at the copy without the colon. A module only loads in the PHP whose `phpize` built it: for Homebrew's ZTS build, run `phpize` and pass `--with-php-config` from `/opt/homebrew/opt/php@8.4-zts/bin`. Set `XDEBUG_MODE=off` for any timing you intend to read.
+The leading `:` keeps your PHP's own scan directory and adds the second one. If that PHP already loads an installed `freetype.so`, the suite warns `Module "freetype" is already loaded` and tests the installed one instead; copy the scan directory somewhere, replace its freetype ini with the line above, and point `PHP_INI_SCAN_DIR` at the copy without the colon. A module only loads in the PHP whose `phpize` built it: for Homebrew's ZTS build, run `phpize` and pass `--with-php-config` from `/opt/homebrew/opt/php@8.4-zts/bin`.
 
 ## Contributing
 

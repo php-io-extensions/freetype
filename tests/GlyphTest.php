@@ -59,11 +59,15 @@ it('converts a 1-bit bitmap to a byte a pixel, and frees what it wrote', functio
 
     expect(FT_Bitmap_Convert($lib, $face->glyph->bitmap, $target, 1))->toBe(0)
         ->and([$target->rows, $target->width, $target->pitch, $target->pixel_mode, $target->num_grays])->toBe([8, 8, 8, FT_PIXEL_MODE_GRAY, 2])
-        ->and(bytesAt($target->buffer, 64))->toBe(str_repeat("\x01", 64));
+        ->and($target->buffer)->not->toBe(0);
+
+    if (function_exists('posi_mem_read')) {
+        expect(bytesAt($target->buffer, 64))->toBe(str_repeat("\x01", 64));
+    }
 
     expect(FT_Bitmap_Done($lib, $target))->toBe(0)
         ->and([$target->rows, $target->width, $target->buffer, $target->pixel_mode])->toBe([0, 0, 0, FT_PIXEL_MODE_NONE]);
-})->skip(! function_exists('posi_mem_read'), 'needs ext-posi to read a bitmap\'s memory');
+});
 
 it('throws PHP\'s own Error for a bitmap field that was unset, and calls nothing', function (): void {
     FT_Init_FreeType($lib);

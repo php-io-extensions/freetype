@@ -24,6 +24,7 @@ static PHP_GSHUTDOWN_FUNCTION(freetype)
 
 PHP_MINIT_FUNCTION(freetype)
 {
+	(void) type;
 	register_freetype_symbols(module_number);
 #ifdef PHPFT_PROBES
 	/* A probe build: env PHPFT_PROBE_OFF=<site id> turns that kept refusal off (tests/Probes). */
@@ -39,6 +40,8 @@ PHP_MINIT_FUNCTION(freetype)
 
 PHP_RINIT_FUNCTION(freetype)
 {
+	(void) type;
+	(void) module_number;
 #if defined(COMPILE_DL_FREETYPE) && defined(ZTS)
 	ZEND_TSRMLS_CACHE_UPDATE();
 #endif
@@ -49,6 +52,7 @@ PHP_MINFO_FUNCTION(freetype)
 {
 	char built[32];
 
+	(void) zend_module;
 	snprintf(built, sizeof(built), "%d.%d.%d", FREETYPE_MAJOR, FREETYPE_MINOR, FREETYPE_PATCH);
 	php_info_print_table_start();
 	php_info_print_table_row(2, "freetype support", "enabled");
